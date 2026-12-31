@@ -599,6 +599,7 @@ fn push_named(table: &Table, ty: Ty, ids: &mut Vec<ItemId>)
     }
 }
 
+/// Adds to `ids` the id each type in `table` names: a named type, an impl, or a bound trait.
 fn push_table(table: &Table, ids: &mut Vec<ItemId>) {
     for index in 0..table.len() {
         if let Head::Named(id) | Head::Impl(id) | Head::Bound { trait_id: id, .. } = table.head_at(
@@ -609,6 +610,11 @@ fn push_table(table: &Table, ids: &mut Vec<ItemId>) {
     }
 }
 
+/// Adds to `ids` every id `item` mentions: the names in its table, then what its kind adds —
+/// for a type its dyn form, defaults, ghost parameters and markers, for a trait its methods,
+/// constants, final methods and families, and for an impl its members and namesakes. The reach
+/// shows what an item needs by following these, and an update finds the items an id changes by
+/// asking the same relation the other way.
 pub(crate) fn push_mentions(item: &Item, ids: &mut Vec<ItemId>) {
     push_table(item.own_table(), ids);
     match item.kind() {
@@ -645,6 +651,7 @@ pub(crate) fn push_mentions(item: &Item, ids: &mut Vec<ItemId>) {
     }
 }
 
+/// Whether `item` is a slice type, `&[T]` or `&mut [T]`, which its lang item marks.
 fn is_slice(item: &Item) -> bool {
     matches!(
         item.lang(),
@@ -652,6 +659,8 @@ fn is_slice(item: &Item) -> bool {
     )
 }
 
+/// Whether the two lists of saved macros are the same: the same length, and each pair with the
+/// same id and the same macro.
 fn are_same(these: &[(ItemId, SavedMacro)], those: &[(ItemId, SavedMacro)]) -> bool {
     these.len() == those.len()
         && these
