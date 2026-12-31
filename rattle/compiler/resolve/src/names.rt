@@ -519,6 +519,8 @@ impl Names {
         self.root
     }
 
+    /// The module declared `#[lang = "prelude"]`, whose names are in scope without an import,
+    /// or `None` when no crate has declared one.
     pub(crate) fn prelude(&self) -> Option<ItemId> {
         self.prelude
     }
@@ -533,6 +535,8 @@ impl Names {
         self.push_shared_from(0, parent, out);
     }
 
+    /// The half of [`Self::push_shared`] that starts at library number `first`: it adds to `out`
+    /// the shared bindings of `parent` that each library from there on gives.
     fn push_shared_from<'a>(&'a self, first: usize, parent: ItemId, out: &mut Vec<&'a Binding>) {
         for number in first..self.libraries.len() {
             for &key in self.libraries[number].keys_by_parent.get(parent) {
@@ -548,6 +552,8 @@ impl Names {
         self.all_from(0)
     }
 
+    /// The binding `key` has in the index, when the index holds it as shared from library
+    /// number `library`, and `None` otherwise.
     fn if_from(&self, library: usize, key: ItemId) -> Option<&Binding> {
         match self.index.find(key)? {
             Place::Shared(it) if it.library == library => Some(it.binding()),
@@ -555,14 +561,19 @@ impl Names {
         }
     }
 
+    /// Each `use from::*` in the crate, as an [`Opened`]: the module it is in, `from`, and its
+    /// visibility.
     pub(crate) fn globs(&self) -> &[Opened] {
         &self.globs
     }
 
+    /// The module that holds `module`, or `None` for the root and for ids that are not modules
+    /// of this crate.
     pub(crate) fn parent(&self, module: ItemId) -> Option<ItemId> {
         Some(self.modules.get(&module)?.0)
     }
 
+    /// Whether `module` is a block, a module inside a function's body.
     #[inline]
     pub(crate) fn is_block(&self, module: ItemId) -> bool {
         !self.blocks.is_empty() && self.blocks.contains(&module)
@@ -591,6 +602,8 @@ impl Names {
         Some(self.named_module(self.parent(module)?))
     }
 
+    /// Records each pair, mapping a member's module to the impl that holds it, so that
+    /// [`Self::impl_around`] can find the impl around a module.
     pub(crate) fn add_impls_around(&mut self, blocks: &[(ItemId, ItemId)]) {
         for &(block, id) in blocks {
             self.impls_around.insert(block, id);
@@ -608,10 +621,15 @@ impl Names {
         None
     }
 
+    /// The path of `module`, or `None` for the root and for ids that are not modules of this
+    /// crate.
     pub(crate) fn path_of(&self, module: ItemId) -> Option<&FullName> {
         Some(&self.modules.get(&module)?.1)
     }
 
+    /// The binding named `name` in `namespace` that `parent` holds. The key is only a hash of
+    /// the parent and the name, so the binding found is checked against all three before it is
+    /// returned.
     #[inline(always)]
     pub(crate) fn get(&self, parent: ItemId, name: &str, namespace: Namespace) -> Option<&Binding> {
         let found = self.with_key(namespace.mark(key_to_find(parent, name)))?;
@@ -622,6 +640,8 @@ impl Names {
         }
     }
 
+    /// The binding the index holds for `key`, whether it is this crate's own or shared from a
+    /// library.
     #[inline(always)]
     fn with_key(&self, key: ItemId) -> Option<&Binding> {
         match self.index.find(key)? {
