@@ -276,6 +276,9 @@ fn find_child<'a>(view: View<'a>, parent: ItemId, name: &str) -> Option<&'a Item
     }
 }
 
+/// Whether `found` has the same counts as `other`: the same number of lifetimes and the same
+/// number of parameters in their generics. This is the spec `HasCountsOf`, and `None`
+/// passes, since there is nothing to compare.
 fn has_counts_of(other: &Item, found: Option<&Item>) -> bool
     ensures { IsTrue result ↔ IfSome (option_copied found) (HasCountsOf other.now) }
 {
