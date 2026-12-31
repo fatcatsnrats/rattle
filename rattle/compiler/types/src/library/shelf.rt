@@ -351,6 +351,9 @@ fn first_use<'a>(cell: &'a Cell, file: &Packed, position: usize) -> Option<&'a I
     Some(cell.fill(file.decode::<Item>(position)?))
 }
 
+/// The item's id, its sort and how many parameters it has, as a `Need`. `outline_at` and
+/// `Shelf::outline` build one from each item they return, so the checks that read an
+/// outline never decode the item itself.
 #[inline]
 pub(crate) fn outline_of(item: &Item) -> Need
     ensures { result ≡ outline_of item.now }

@@ -1,0 +1,5 @@
+# Copyright 2026 Open Rattle contributors
+# SPDX-License-Identifier: Apache-2.0
+
+files:
+  - {"path": "rattle/compiler/types/src/library/shelf.rt", "change": "edited", "why": "Add a doc comment to outline_of (#8823)"}
