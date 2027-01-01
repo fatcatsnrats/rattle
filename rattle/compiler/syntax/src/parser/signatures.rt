@@ -283,6 +283,7 @@ pub(super) fn clause_list(parser: &mut Parser<'_>)
     parser.close(start, Form::List);
 }
 
+/// Parses each clause while one follows, and stops at the first that is not.
 fn clauses(parser: &mut Parser<'_>)
     ensures { Parses clauses parser.old parser.new }
 {
@@ -295,6 +296,9 @@ fn clauses(parser: &mut Parser<'_>)
     parser.fail(Error::TooLong);
 }
 
+/// Parses one clause: a `ghost` name with a colon, a `for` with a quoted
+/// name, or a keyword such as `requires` with an optional `*` and name, each
+/// closed by a block of AnTT text.
 fn clause(parser: &mut Parser<'_>)
     ensures { Parses clause parser.old parser.new }
 {
