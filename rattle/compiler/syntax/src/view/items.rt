@@ -263,6 +263,9 @@ impl<'a> Attribute<'a> {
         self.arguments
     }
 
+    /// Whether the attribute carries parentheses: false for `#[name]`, true
+    /// for `#[name()]` and `#[name(args)]`. It is true even when the list
+    /// inside is empty, so it tells `#[name]` from `#[name()]`.
     pub fn has_arguments(self) -> bool
         ensures { result ≡ self.has_arguments }
     {
@@ -293,6 +296,9 @@ impl<'a> View<'a> for Attribute<'a> {
     }
 }
 
+/// The visibility written on an item: nothing is `Private`, `pub` is `Public`,
+/// and `pub(crate)`, `pub(self)`, `pub(super)` or `pub(in path)` is
+/// `Restricted`.
 #[derive(Clone, Copy)]
 pub enum Visibility<'a> {
     Private,
@@ -321,6 +327,8 @@ impl<'a> View<'a> for Visibility<'a> {
     }
 }
 
+/// A function as it is written, from its `fn` or `extern` to its body. A
+/// signature alone, ending in `;`, has no body.
 #[derive(Clone, Copy)]
 pub struct Function<'a> {
     abi: Option<LiteralToken<'a>>,
@@ -341,42 +349,53 @@ impl<'a> Function<'a> {
         self.abi
     }
 
+    /// The name written after `fn`.
     pub fn name(self) -> Ident<'a>
         ensures { result ≡ self.name }
     {
         self.name
     }
 
+    /// The `<...>` after the name: the lifetimes, types, constants and levels
+    /// the function declares. The list is empty when `<` is not written.
     pub fn generics(self) -> List<'a, Generic<'a>>
         ensures { result ≡ self.generics }
     {
         self.generics
     }
 
+    /// The parameters between the parentheses after the generics; there may
+    /// be none.
     pub fn parameters(self) -> List<'a, Parameter<'a>>
         ensures { result ≡ self.parameters }
     {
         self.parameters
     }
 
+    /// The declared `-> T`, if the function has one.
     pub fn result(self) -> Option<Type<'a>>
         ensures { result ≡ self.result }
     {
         self.result
     }
 
+    /// The predicates of the signature: those after `where`, or a `logic`
+    /// clause standing where `where` would be.
     pub fn predicates(self) -> List<'a, Predicate<'a>>
         ensures { result ≡ self.predicates }
     {
         self.predicates
     }
 
+    /// The clauses between the predicates and the body: each is a keyword
+    /// such as `requires`, `ensures` or `ghost` with a block of AnTT text.
     pub fn clauses(self) -> List<'a, Clause<'a>>
         ensures { result ≡ self.clauses }
     {
         self.clauses
     }
 
+    /// The body with its braces, or `None` for a signature alone.
     pub fn body(self) -> Option<BodyText<'a>>
         ensures { result ≡ self.body }
     {
