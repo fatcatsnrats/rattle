@@ -279,6 +279,7 @@ pub struct Subtree<'a> {
 }
 
 impl<'a> Subtree<'a> {
+    /// Returns the underlying tree node this subtree points at.
     #[inline(always)]
     fn node(self) -> &'a Node
         requires { IsPlaced self }
@@ -287,6 +288,8 @@ impl<'a> Subtree<'a> {
         &self.tree.nodes[self.index]
     }
 
+    /// The syntax form the node plays, such as `Form::Path` or
+    /// `Form::LetStatement`.
     #[inline]
     fn form(self) -> Form
         requires { IsPlaced self }
@@ -295,6 +298,7 @@ impl<'a> Subtree<'a> {
         self.node().form
     }
 
+    /// Whether the node's form is `form`.
     #[inline]
     fn has_form(self, form: Form) -> bool
         requires { IsPlaced self }
@@ -303,6 +307,8 @@ impl<'a> Subtree<'a> {
         self.node().form == form
     }
 
+    /// The kind of token the node reads as. It is `End` unless the form is
+    /// `Token`.
     #[inline]
     fn token(self) -> TokenKind
         requires { IsPlaced self }
@@ -311,6 +317,7 @@ impl<'a> Subtree<'a> {
         self.node().token
     }
 
+    /// Whether the node reads as the token `kind`.
     #[inline]
     fn is(self, kind: TokenKind) -> bool
         requires { IsPlaced self }
@@ -319,6 +326,8 @@ impl<'a> Subtree<'a> {
         self.node().token == kind
     }
 
+    /// Whether the node is a literal: a number, a quoted string, `true` or
+    /// `false`.
     #[inline]
     fn is_literal(self) -> bool
         requires { IsPlaced self }
@@ -330,6 +339,7 @@ impl<'a> Subtree<'a> {
             || self.is(TokenKind::False)
     }
 
+    /// The source location the node covers, from its first byte to its last.
     #[inline]
     fn span(self) -> Span
         requires { IsPlaced self }
@@ -360,6 +370,8 @@ impl<'a> Subtree<'a> {
         scan::part(self.tree.text(), start, start + node.len as usize)
     }
 
+    /// The node's text as an input, with its place in the file. Only a node
+    /// that has word text has one.
     #[inline]
     fn input(self) -> Input<'a>
         requires { IsPlaced self × (is_word_text (text_in (tree_at self)) ≡ true) }
@@ -428,6 +440,8 @@ impl<'a> Subtree<'a> {
         )
     }
 
+    /// The child at `index`, which must be there: `children` says how many
+    /// there are.
     #[inline(always)]
     fn child(self, index: usize) -> Subtree<'a>
         requires { IsPlaced self × (index < length (children_of self)) }
@@ -441,6 +455,8 @@ impl<'a> Subtree<'a> {
         first.sibling(index)
     }
 
+    /// The child at `index`, read as the view `T`. The child must be there
+    /// and play `T`'s role, which `has_part` says.
     #[inline(always)]
     fn get<T: View<'a>>(self, index: usize) -> T
         requires { IsPlaced self × (has_part (children_of self) index T-HasRole.role ≡ true) }
