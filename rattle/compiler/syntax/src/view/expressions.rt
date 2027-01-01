@@ -495,6 +495,8 @@ impl<'a> Closure<'a> {
     }
 }
 
+/// One arm of a `match`: a pattern, an optional `if` guard, and the body it
+/// runs when they hold.
 #[derive(Clone, Copy)]
 pub struct Arm<'a> {
     pattern: Pattern<'a>,
@@ -503,18 +505,21 @@ pub struct Arm<'a> {
 }
 
 impl<'a> Arm<'a> {
+    /// The pattern the arm matches against.
     pub fn pattern(self) -> Pattern<'a>
         ensures { result ≡ self.pattern }
     {
         self.pattern
     }
 
+    /// The `if` condition after the pattern, if the arm has one.
     pub fn guard(self) -> Option<Expr<'a>>
         ensures { result ≡ self.guard }
     {
         self.guard
     }
 
+    /// The arm's body: the expression or block after the `=>`.
     pub fn body(self) -> Expr<'a>
         ensures { result ≡ self.body }
     {
@@ -568,6 +573,7 @@ impl<'a> View<'a> for Block<'a> {
 impl<'a> Block<'a> {
     ghost { from Rattle.syntax.specs.Views use block_of, elements };
 
+    /// Returns the underlying syntax tree node for this block.
     #[inline(always)]
     pub(super) fn node(self) -> Subtree<'a>
         ensures { (result ≡ self.node) × Plays result (Role.list (Role.of Sort.statement)) }
@@ -575,10 +581,12 @@ impl<'a> Block<'a> {
         self.node
     }
 
+    /// Returns the source location covered by this block.
     pub fn span(self) -> Span {
         self.node().span()
     }
 
+    /// The block's statements, in the order they are written.
     pub fn statements(self) -> List<'a, Statement<'a>>
         ensures { elements (Shape.syntax Sort.statement) result ≡ block_of self }
     {
@@ -586,6 +594,9 @@ impl<'a> Block<'a> {
     }
 }
 
+/// What a statement is: a `let` binding with its optional annotation, value
+/// and `else` block, a nested item, or an expression, with or without its
+/// `;`.
 #[derive(Clone, Copy)]
 pub enum StatementKind<'a> {
     Let {
@@ -602,6 +613,8 @@ pub enum StatementKind<'a> {
     },
 }
 
+/// One statement of a block. Its `kind` reads it as a `let`, an item or an
+/// expression.
 #[derive(Clone, Copy)]
 pub struct Statement<'a> {
     node: Subtree<'a>,
@@ -627,6 +640,7 @@ impl<'a> View<'a> for Statement<'a> {
 impl<'a> Statement<'a> {
     ghost { from Rattle.syntax.specs.Views use statement_kind_of, statement_of };
 
+    /// Returns the underlying syntax tree node for this statement.
     #[inline(always)]
     fn node(self) -> Subtree<'a>
         ensures { (result ≡ self.node) × Plays result (Role.of Sort.statement) }
